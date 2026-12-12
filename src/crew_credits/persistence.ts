@@ -5,9 +5,13 @@
  */
 
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 
-const DEFAULT_DATA_DIR = path.resolve(process.cwd(), ".data");
+const DEFAULT_DATA_DIR =
+  process.env.VERCEL || process.env.NOW_REGION || process.env.AWS_LAMBDA_FUNCTION_NAME
+    ? path.join(os.tmpdir(), "crew-credits-data")
+    : path.resolve(process.cwd(), ".data");
 const DEFAULT_CHECKPOINT_FILE = path.join(DEFAULT_DATA_DIR, "checkpoint.json");
 
 export function saveCheckpoint(

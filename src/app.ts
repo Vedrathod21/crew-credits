@@ -5,7 +5,8 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import express, { Express, Request, Response, Router } from "express";
+import { fileURLToPath } from "node:url";
+import express, { Express, NextFunction, Request, Response, Router } from "express";
 import {
   Node,
   NodeCluster,
@@ -22,6 +23,23 @@ import {
   runDemo,
   ReplicationReport,
 } from "./crew_credits/index.js";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+function resolveProjectPath(...segments: string[]): string {
+  const candidates = [
+    path.resolve(process.cwd(), ...segments),
+    path.resolve(__dirname, "..", ...segments),
+    path.resolve(__dirname, "..", "..", ...segments),
+  ];
+  for (const candidate of candidates) {
+    if (fs.existsSync(candidate)) {
+      return candidate;
+    }
+  }
+  return candidates[0];
+}
 
 export function createApp(): Express {
   const app = express();
@@ -151,7 +169,7 @@ export function createApp(): Express {
   });
 
   apiRouter.get("/openapi.json", (_req: Request, res: Response) => {
-    const specPath = path.resolve(process.cwd(), "docs", "openapi.json");
+    const specPath = resolveProjectPath("docs", "openapi.json");
     if (!fs.existsSync(specPath)) {
       return res.status(404).json({ error: "OpenAPI specification not found" });
     }
@@ -1366,11 +1384,33 @@ export function createApp(): Express {
   app.use("/api/v1", apiRouter);
   app.use("/api", apiRouter);
 
+  // Return JSON 404 for unknown API routes instead of falling through to SPA HTML
+  app.use("/api", (_req: Request, res: Response) => {
+    res.status(404).json({ error: "API route not found" });
+  });
+
   // Static UI
-  const publicDir = path.join(process.cwd(), "public");
-  app.use(express.static(publicDir));
+  const publicDir = resolveProjectPath("public");
+  if (fs.existsSync(publicDir)) {
+    app.use(express.static(publicDir));
+  }
   app.get("/{*splat}", (_req: Request, res: Response) => {
-    res.sendFile(path.join(publicDir, "index.html"));
+    const indexPath = path.join(publicDir, "index.html");
+    if (!fs.existsSync(indexPath)) {
+      return res.status(404).json({ error: "UI bundle not found" });
+    }
+    res.sendFile(indexPath, (err) => {
+      if (err && !res.headersSent) {
+        res.status(500).json({ error: "Failed to serve UI" });
+      }
+    });
+  });
+
+  // Global error handler so uncaught errors return structured JSON instead of crashing
+  app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
+    if (!res.headersSent) {
+      res.status(500).json({ error: err?.message || "Internal server error" });
+    }
   });
 
   return app;
