@@ -1,0 +1,88 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "CLOUD DYNASTY — CREW CREDITS Protocol API",
+    "version": "0.2.0",
+    "description": "Universal Contribution Ownership, Verification, Recognition & Reward Ecosystem API (Proof-of-Concept Evolution)."
+  },
+  "servers": [
+    {
+      "url": "/api/v1",
+      "description": "Versioned Protocol API v1"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": { "summary": "Get primary node health and chain/ledger invariants", "responses": { "200": { "description": "NodeHealth" } } }
+    },
+    "/state": {
+      "get": { "summary": "Get full node, cluster, ledger, ownership, and advisory intelligence state", "responses": { "200": { "description": "Full state snapshot" } } }
+    },
+    "/identities": {
+      "post": { "summary": "Register a new Ed25519 DID identity", "responses": { "201": { "description": "Created" } } }
+    },
+    "/identities/{did}/rotate": {
+      "post": { "summary": "Rotate Ed25519 signing key for DID", "responses": { "200": { "description": "Rotated" } } }
+    },
+    "/identities/{did}/revoke": {
+      "post": { "summary": "Revoke DID and disable signing", "responses": { "200": { "description": "Revoked" } } }
+    },
+    "/organizations": {
+      "post": { "summary": "Register studio, company, or research organization", "responses": { "201": { "description": "Created" } } }
+    },
+    "/organizations/{id}/verify": {
+      "post": { "summary": "Verify registered organization", "responses": { "200": { "description": "Verified" } } }
+    },
+    "/projects": {
+      "post": { "summary": "Create project with industry template", "responses": { "201": { "description": "Created" } } }
+    },
+    "/projects/{id}/credits": {
+      "get": { "summary": "Generate official verified end-credit roll for project (includes all node-owners)", "responses": { "200": { "description": "OfficialCreditRoll" } } }
+    },
+    "/credits/roll/{projectId}": {
+      "get": { "summary": "Generate verifiable film end-credits with node-owners and cash/credits economic policy status", "responses": { "200": { "description": "OfficialCreditRoll" } } }
+    },
+    "/contributions": {
+      "post": { "summary": "Submit contribution with optional SHA-256 hashed evidence", "responses": { "201": { "description": "Created" } } }
+    },
+    "/contributions/{id}/reviews": {
+      "post": { "summary": "Submit independent review (enforces conflict-of-interest rules)", "responses": { "201": { "description": "Recorded" } } }
+    },
+    "/contributions/{id}/appeals": {
+      "post": { "summary": "Open appeal for rejected or approved contribution", "responses": { "201": { "description": "Opened" } } }
+    },
+    "/rights-claims": {
+      "post": { "summary": "Record contributor-owned rights claim", "responses": { "201": { "description": "Recorded" } } }
+    },
+    "/agreements": {
+      "post": { "summary": "Create multi-party ownership, license, or royalty agreement", "responses": { "201": { "description": "Created" } } }
+    },
+    "/ledger/incentive-package": {
+      "post": { "summary": "Issue cash + platform credits incentive package (rejects $0 recognition-only submissions)", "responses": { "201": { "description": "Posted" }, "400": { "description": "Rejected $0 recognition-only economy" } } }
+    },
+    "/ledger/cash-obligation": {
+      "post": { "summary": "Record double-entry cash reward obligation", "responses": { "201": { "description": "Posted" } } }
+    },
+    "/ledger/payment": {
+      "post": { "summary": "Record cash payment settlement with overpayment cap and idempotency", "responses": { "201": { "description": "Settled" } } }
+    },
+    "/ledger/credits": {
+      "post": { "summary": "Issue platform credits", "responses": { "201": { "description": "Issued" } } }
+    },
+    "/ledger/royalties": {
+      "post": { "summary": "Calculate and post contractual net-revenue royalties", "responses": { "201": { "description": "Posted" } } }
+    },
+    "/ledger/revenue-share": {
+      "post": { "summary": "Calculate and post revenue-share pool allocations", "responses": { "201": { "description": "Posted" } } }
+    },
+    "/cluster/nodes/{nodeId}/owner": {
+      "post": { "summary": "Bind verified DID owner to a cluster node for verifiable film end-credits", "responses": { "200": { "description": "NodeHealth" } } }
+    },
+    "/cluster/sync": {
+      "post": { "summary": "Replicate signed events to Audit and Ledger peer nodes", "responses": { "200": { "description": "ReplicationReport[]" } } }
+    },
+    "/intelligence": {
+      "get": { "summary": "Run advisory duplicate-evidence, $0 recognition-only, and financial anomaly scan", "responses": { "200": { "description": "IntelligenceReport" } } }
+    }
+  }
+}
