@@ -1,0 +1,9 @@
+[
+  "tests/test_protocol.py::test_contribution_and_evidence",
+  "tests/test_protocol.py::test_double_entry_ledger",
+  "tests/test_protocol.py::test_event_hash_chain",
+  "tests/test_protocol.py::test_full_end_to_end",
+  "tests/test_protocol.py::test_identity_create_and_sign",
+  "tests/test_protocol.py::test_signature_tamper_detection",
+  "tests/test_protocol.py::test_verification_flow"
+]
