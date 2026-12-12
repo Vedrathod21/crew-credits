@@ -27,12 +27,7 @@ import {
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-function resolveProjectPath(...segments: string[]): string {
-  const candidates = [
-    path.resolve(process.cwd(), ...segments),
-    path.resolve(__dirname, "..", ...segments),
-    path.resolve(__dirname, "..", "..", ...segments),
-  ];
+function pickExistingPath(candidates: string[]): string {
   for (const candidate of candidates) {
     if (fs.existsSync(candidate)) {
       return candidate;
@@ -169,7 +164,11 @@ export function createApp(): Express {
   });
 
   apiRouter.get("/openapi.json", (_req: Request, res: Response) => {
-    const specPath = resolveProjectPath("docs", "openapi.json");
+    const specPath = pickExistingPath([
+      path.join(process.cwd(), "docs", "openapi.json"),
+      path.join(__dirname, "..", "docs", "openapi.json"),
+      path.join(__dirname, "..", "..", "docs", "openapi.json"),
+    ]);
     if (!fs.existsSync(specPath)) {
       return res.status(404).json({ error: "OpenAPI specification not found" });
     }
@@ -1390,12 +1389,19 @@ export function createApp(): Express {
   });
 
   // Static UI
-  const publicDir = resolveProjectPath("public");
+  const publicDir = pickExistingPath([
+    path.join(process.cwd(), "public"),
+    path.join(__dirname, "..", "public"),
+    path.join(__dirname, "..", "..", "public"),
+  ]);
   if (fs.existsSync(publicDir)) {
     app.use(express.static(publicDir));
   }
   app.get("/{*splat}", (_req: Request, res: Response) => {
-    const indexPath = path.join(publicDir, "index.html");
+    const indexPath = pickExistingPath([
+      path.join(process.cwd(), "public", "index.html"),
+      path.join(publicDir, "index.html"),
+    ]);
     if (!fs.existsSync(indexPath)) {
       return res.status(404).json({ error: "UI bundle not found" });
     }

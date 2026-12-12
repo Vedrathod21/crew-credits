@@ -4,6 +4,7 @@
   "description": "CLOUD DYNASTY — CREW CREDITS Protocol Foundation v0.1 (Proof of Concept)",
   "private": true,
   "type": "module",
+  "main": "dist/server.js",
   "scripts": {
     "dev": "tsx server.ts",
     "build": "tsc",

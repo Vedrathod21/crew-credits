@@ -3,6 +3,7 @@
  * Server Entry Point (Port 3000)
  */
 
+import "express";
 import { createApp } from "./src/app.js";
 
 const app = createApp();
